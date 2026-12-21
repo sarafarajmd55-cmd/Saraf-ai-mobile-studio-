@@ -3,32 +3,103 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Saraf AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>SARAF AI</title>
 <style>
-body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
-header{padding:25px;color:#00e5ff;font-size:28px;font-weight:bold}
-#chat{padding:15px;height:65vh;overflow:auto}
-input{width:65%;padding:14px;border-radius:10px;border:0}
-button{padding:14px;background:#00d5ff;border:0;border-radius:10px}
-.msg{padding:12px;margin:10px;background:#26364d;border-radius:10px;text-align:left}
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #29364a}
+.logo{font-size:23px;font-weight:bold;color:#24d5ed}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px;background:#26364b;color:white}
+#layout{display:flex}
+aside{width:240px;background:#172235;height:calc(100vh - 65px);padding:15px}
+aside button{width:100%;margin-bottom:12px;text-align:left}
+#history{font-size:13px;color:#aab7ca}
+main{flex:1;height:calc(100vh - 65px);display:flex;flex-direction:column}
+#welcome{text-align:center;margin:auto;padding:20px}
+#welcome h1{font-size:30px;color:#20d5ed}
+#messages{flex:1;overflow:auto;padding:18px}
+.msg{padding:13px;margin:12px 0;border-radius:14px;max-width:90%;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#245b76;margin-left:auto}
+.bot{background:#26364b;margin-right:auto}
+#bottom{padding:12px;border-top:1px solid #29364a;display:flex;gap:8px}
+input{flex:1;min-width:0;padding:14px;border:1px solid #40516a;border-radius:12px;background:#202e42;color:white;font-size:16px}
+#send{background:#13bcd8;color:#071522;font-weight:bold}
+@media(max-width:600px){
+aside{display:none}
+#messages{padding:12px}
+.msg{max-width:96%}
+}
 </style>
 </head>
 <body>
-<header>🤖 SARAF AI</header>
-<div id="chat"><div class="msg">नमस्ते! मैं Saraf AI हूँ। मुझसे कुछ भी पूछिए।</div></div>
-<input id="question" placeholder="यहाँ लिखें...">
-<button onclick="send()">Send</button>
+<header>
+<div class="logo">🤖 SARAF AI</div>
+<button onclick="newChat()">＋ New Chat</button>
+</header>
+<div id="layout">
+<aside>
+<button onclick="newChat()">＋ New Chat</button>
+<h3>Chat History</h3>
+<div id="history">Your conversations</div>
+</aside>
+<main>
+<div id="welcome">
+<h1>नमस्ते! 👋</h1>
+<h2>मैं Saraf AI हूँ</h2>
+<p>आज मैं आपकी क्या मदद कर सकता हूँ?</p>
+</div>
+<div id="messages"></div>
+<div id="bottom">
+<input id="question" placeholder="Saraf AI से कुछ पूछें..." />
+<button onclick="voice()">🎤</button>
+<button id="send" onclick="send()">➤</button>
+</div>
+</main>
+</div>
 <script>
-function send(){
-let q=document.getElementById('question');
-if(!q.value.trim())return;
-let chat=document.getElementById('chat');
-chat.innerHTML+='<div class="msg"><b>आप:</b> '+q.value.replace(/[<>&]/g,'')+'</div>';
-chat.innerHTML+='<div class="msg">नमस्ते! आपका संदेश मिल गया। AI जवाब जोड़ने के लिए API कनेक्शन जरूरी है।</div>';
-q.value='';
-chat.scrollTop=chat.scrollHeight;
+const messages=document.getElementById('messages');
+const question=document.getElementById('question');
+const welcome=document.getElementById('welcome');
+
+function addMessage(text,type){
+const div=document.createElement('div');
+div.className='msg '+type;
+div.textContent=text;
+messages.appendChild(div);
+messages.scrollTop=messages.scrollHeight;
 }
+
+function send(){
+const value=question.value.trim();
+if(!value)return;
+welcome.style.display='none';
+addMessage(value,'user');
+question.value='';
+addMessage('आपका संदेश मिल गया! असली AI कनेक्शन जल्द जोड़ा जाएगा।','bot');
+}
+
+function newChat(){
+messages.innerHTML='';
+welcome.style.display='block';
+question.value='';
+}
+
+function voice(){
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Speech){alert('Voice input इस ब्राउज़र में उपलब्ध नहीं है।');return;}
+const recognition=new Speech();
+recognition.lang='hi-IN';
+recognition.onresult=e=>{
+question.value=e.results[0][0].transcript;
+};
+recognition.start();
+}
+
+question.addEventListener('keydown',e=>{
+if(e.key==='Enter')send();
+});
 </script>
 </body>
 </html>
