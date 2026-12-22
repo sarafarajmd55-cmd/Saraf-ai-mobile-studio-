@@ -102,13 +102,7 @@ async function send(){
   }
 }
   
-const value=question.value.trim();
-if(!value)return;
-welcome.style.display='none';
-addMessage(value,'user');
-question.value='';
-addMessage('आपका संदेश मिल गया! असली AI कनेक्शन जल्द जोड़ा जाएगा।','bot');
-}
+
 
 function newChat(){
 messages.innerHTML='';
