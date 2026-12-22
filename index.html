@@ -71,7 +71,37 @@ messages.appendChild(div);
 messages.scrollTop=messages.scrollHeight;
 }
 
-function send(){
+
+async function send(){
+  const value = question.value.trim();
+  if(!value) return;
+
+  welcome.style.display = 'none';
+  addMessage(value, 'user');
+  question.value = '';
+
+  const loading = addMessage('Saraf AI सोच रहा है...', 'bot');
+
+  try {
+    const response = await fetch(
+      'https://script.google.com/macros/s/AKfycbwmYQJCHgTx7NCFNksB4g_gWVczNuogbl8Fma0DsUBmT9JqCb6FKJkZPl8SgHJAUS199Q/exec',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({message: value})
+      }
+    );
+
+    const data = await response.json();
+    loading.textContent = data.answer || data.error || 'जवाब नहीं मिला।';
+
+  } catch(error) {
+    loading.textContent = 'कनेक्शन में समस्या है। दोबारा कोशिश करें।';
+  }
+}
+  
 const value=question.value.trim();
 if(!value)return;
 welcome.style.display='none';
