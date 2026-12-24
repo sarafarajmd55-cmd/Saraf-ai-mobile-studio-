@@ -97,6 +97,13 @@ async function send(){
 
     const data = await response.json();
     loading.textContent = data.answer || data.error || 'जवाब नहीं मिला।';
+    if (data.image) {
+  const img = document.createElement('img');
+  img.src = data.image;
+  img.style.maxWidth = '100%';
+  img.style.borderRadius = '12px';
+  loading.appendChild(img);
+    }
 
   } catch(error) {
     loading.textContent = 'कनेक्शन में समस्या है। दोबारा कोशिश करें।';
